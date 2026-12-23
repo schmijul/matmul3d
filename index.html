@@ -274,6 +274,7 @@ import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 let M = 2, N = 3, P = 2;
 let matA = [], matB = [];
 let animating = false;
+let animationGeneration = 0;
 let speed = 1;
 
 const COLOR_A     = new THREE.Color(0x6c8cff);
@@ -646,9 +647,11 @@ function updateCubeLabel(cubeObj, value) {
 async function animateMultiplication() {
   if (animating) return;
   animating = true;
+  const generation = ++animationGeneration;
 
   buildMatrices();
   await sleep(500);
+  if (generation !== animationGeneration) return;
 
   for (let i = 0; i < M; i++) {
     for (let j = 0; j < P; j++) {
@@ -693,6 +696,7 @@ async function animateMultiplication() {
         );
 
         await sleep(800 / speed);
+        if (generation !== animationGeneration) return;
 
         // Update C value
         updateCubeLabel(cubesC[i][j], sum);
@@ -701,6 +705,7 @@ async function animateMultiplication() {
         cubesC[i][j].mesh.scale.set(1.3, 1.3, 1.3);
         highlightCube(cubesC[i][j], COLOR_HIGH, 1.2);
         await sleep(300 / speed);
+        if (generation !== animationGeneration) return;
         cubesC[i][j].mesh.scale.set(1.15, 1.15, 1.15);
         highlightCube(cubesC[i][j], COLOR_C, 0.8);
 
@@ -718,6 +723,7 @@ async function animateMultiplication() {
       cubesC[i][j].mesh.scale.set(1, 1, 1);
       highlightCube(cubesC[i][j], COLOR_C, 0.5);
       await sleep(200 / speed);
+      if (generation !== animationGeneration) return;
     }
   }
 
@@ -741,6 +747,7 @@ async function animateMultiplication() {
 }
 
 function resetAll() {
+  animationGeneration++;
   animating = false;
   clearScene();
   setStatus('Enter values and click <b>Compute</b>.');
